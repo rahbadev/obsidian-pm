@@ -1184,6 +1184,7 @@ export class ProjectStore implements TaskSource {
     project.description = source.description
     project.color = source.color
     project.icon = source.icon
+    project.cover = source.cover
     project.customFields = structuredClone(source.customFields)
     project.teamMembers = [...source.teamMembers]
     project.savedViews = structuredClone(source.savedViews)

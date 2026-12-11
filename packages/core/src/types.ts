@@ -88,7 +88,9 @@ export interface Project {
   title: string
   description: string
   color: string // hex
-  icon: string // emoji
+  icon: string // Lucide name, emoji, or a vault image path
+  /** Vault path to an uploaded header image, shown on the overview page. */
+  cover?: string
   tasks: Task[]
   customFields: CustomFieldDef[]
   teamMembers: string[]
@@ -114,6 +116,7 @@ export type ProjectPatch = Partial<
     | 'description'
     | 'color'
     | 'icon'
+    | 'cover'
     | 'customFields'
     | 'teamMembers'
     | 'savedViews'

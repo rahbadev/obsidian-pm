@@ -18,6 +18,8 @@ import {
   t,
   tn
 } from '@dotpm/core'
+import { imageUrl, projectGlyph } from '../utils'
+import { deleteProjectImage, uploadProjectImage } from '../ui/projectImages'
 import {
   safeAsync,
   renderAddButton,
@@ -146,7 +148,7 @@ export class ProjectEditView extends ItemView {
     const header = this.container.createDiv('pm-edit-header')
     const tile = header.createDiv({ cls: 'pm-overview-icon' })
     tile.style.setProperty('--pm-overview-tint', project.color)
-    renderGlyph(tile, { icon: project.icon, color: project.color })
+    renderGlyph(tile, projectGlyph(this.app, project.icon, project.color))
     const identity = header.createDiv('pm-overview-identity')
     identity.createDiv({ cls: 'pm-overview-title', text: project.title })
     identity.createDiv({ cls: 'pm-overview-subline', text: t('project.settings') })
@@ -188,6 +190,46 @@ export class ProjectEditView extends ItemView {
           this.render()
         }
       })
+      const upload = cell.createEl('button', { cls: 'pm-prop-add', text: t('project.uploadImage') })
+      upload.addEventListener(
+        'click',
+        safeAsync(async () => {
+          const path = await uploadProjectImage(this.app, project, 'icon')
+          if (!path) return
+          this.save({ icon: path })
+          this.render()
+        })
+      )
+      return cell
+    })
+
+    renderPropRow(props, t('project.cover'), () => {
+      const cell = createDiv('pm-prop-value pm-cover-cell')
+      if (project.cover) {
+        cell.createEl('img', { cls: 'pm-cover-thumb', attr: { src: imageUrl(this.app, project.cover), alt: '' } })
+      }
+      const upload = cell.createEl('button', { cls: 'pm-prop-add', text: t('project.uploadImage') })
+      upload.addEventListener(
+        'click',
+        safeAsync(async () => {
+          const path = await uploadProjectImage(this.app, project, 'cover')
+          if (!path) return
+          this.save({ cover: path })
+          this.render()
+        })
+      )
+      if (project.cover) {
+        const remove = cell.createEl('button', { cls: 'pm-prop-add', text: t('project.removeImage') })
+        remove.addEventListener(
+          'click',
+          safeAsync(async () => {
+            const path = project.cover
+            this.save({ cover: undefined })
+            await deleteProjectImage(this.app, path)
+            this.render()
+          })
+        )
+      }
       return cell
     })
 

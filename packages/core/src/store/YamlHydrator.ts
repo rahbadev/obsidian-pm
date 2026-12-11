@@ -299,6 +299,7 @@ export function hydrateProjectFromFrontmatter(
     description: projectDescription(frontmatter, body),
     color: readColor(frontmatter.color) ?? DEFAULT_PROJECT_COLOR,
     icon: (frontmatter.icon as string) ?? '\u{1F4CB}',
+    ...(typeof frontmatter.cover === 'string' && frontmatter.cover ? { cover: frontmatter.cover } : {}),
     tasks: [],
     customFields: customFieldList(frontmatter.customFields),
     teamMembers: stringList(frontmatter.teamMembers),

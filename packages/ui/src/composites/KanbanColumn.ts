@@ -1,5 +1,5 @@
 import { setIcon } from '#platform'
-import type { Task } from '@dotpm/core'
+import { type Task, t } from '@dotpm/core'
 import { formatBadgeText, isIconName } from '#icons'
 import { safeAsync } from '#dom'
 import { KanbanCard, type CardFieldValue } from './KanbanCard'
@@ -37,6 +37,8 @@ export interface KanbanColumnProps {
   onCardDragStart: (task: Task) => void
   onCardDragEnd: () => void
   onDrop: (taskId: string, columnId: string) => Promise<void>
+  /** Adds a task with this column's value. Leave it out to hide the column's + button. */
+  onQuickAdd?: (columnId: string, title: string) => void
 }
 
 export class KanbanColumn {
@@ -73,6 +75,45 @@ export class KanbanColumn {
 
     const cardsEl = col.createDiv('pm-kanban-cards')
     cardsEl.dataset.column = column.id
+
+    if (props.onQuickAdd) {
+      const addBtn = headerRight.createEl('button', {
+        cls: 'pm-kanban-col-add',
+        attr: { type: 'button', 'aria-label': t('projectView.addTask'), title: t('projectView.addTask') }
+      })
+      setIcon(addBtn, 'plus')
+      addBtn.addEventListener('click', (e) => {
+        e.stopPropagation()
+        const open = cardsEl.querySelector<HTMLInputElement>('.pm-kanban-add-input')
+        if (open) {
+          open.focus()
+          return
+        }
+        const row = cardsEl.createDiv('pm-kanban-add-row')
+        cardsEl.prepend(row)
+        const input = row.createEl('input', {
+          type: 'text',
+          cls: 'pm-kanban-add-input',
+          attr: { placeholder: t('taskEditor.titlePlaceholder') }
+        })
+        input.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault()
+            row.remove()
+          } else if (event.key === 'Enter') {
+            event.preventDefault()
+            const title = input.value.trim()
+            if (!title) return
+            input.value = ''
+            props.onQuickAdd?.(column.id, title)
+          }
+        })
+        input.addEventListener('blur', () => {
+          if (!input.value.trim()) row.remove()
+        })
+        input.focus()
+      })
+    }
 
     for (const card of props.cards) {
       new KanbanCard(cardsEl, {

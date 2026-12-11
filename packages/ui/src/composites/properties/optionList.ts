@@ -12,11 +12,15 @@ export interface SelectItem {
 export interface GlyphSpec {
   color?: string
   icon?: string
+  /** A resolved vault image URL, shown instead of an icon or emoji. */
+  iconUrl?: string
 }
 
 /** A tinted icon or emoji when `icon` is set, otherwise a colored dot. */
 export function renderGlyph(parent: HTMLElement, spec: GlyphSpec): void {
-  if (spec.icon && isIconName(spec.icon)) {
+  if (spec.iconUrl) {
+    parent.createEl('img', { cls: 'pm-glyph-img', attr: { src: spec.iconUrl, alt: '' } })
+  } else if (spec.icon && isIconName(spec.icon)) {
     const ic = parent.createSpan({ cls: 'pm-glyph-icon' })
     setIcon(ic, spec.icon)
     if (spec.color) ic.setCssProps({ '--pm-glyph-color': spec.color })

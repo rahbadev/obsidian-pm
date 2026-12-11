@@ -56,6 +56,36 @@
   display: inline-flex;
   --icon-size: 14px;
 }
+.pm-kanban-col-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 2px;
+  border: none;
+  background: none;
+  box-shadow: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: var(--radius-s);
+}
+.pm-kanban-col-add:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+.pm-kanban-add-row {
+  padding: 2px 0 6px;
+}
+.pm-kanban-add-input {
+  width: 100%;
+  padding: 6px 8px;
+  font-size: var(--font-ui-smaller);
+  border-radius: var(--radius-s);
+  border: 1px solid var(--interactive-accent);
+  background: var(--background-primary);
+}
+
 .pm-kanban-col-header-right {
   display: flex;
   align-items: center;

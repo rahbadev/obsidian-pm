@@ -73,6 +73,14 @@ textarea.pm-te-title:focus {
   color: var(--pm-glyph-color, var(--text-muted));
   --icon-size: var(--pm-glyph-size, 14px);
 }
+.pm-glyph-img {
+  width: var(--pm-glyph-size, 16px);
+  height: var(--pm-glyph-size, 16px);
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 4px;
+  display: block;
+}
 .pm-glyph-text {
   font-size: var(--pm-glyph-size, 12px);
   line-height: 1;

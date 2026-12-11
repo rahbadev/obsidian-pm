@@ -17,6 +17,9 @@ import {
   matchesQuery,
   dueUrgency,
   getPriorityConfig,
+  getDefaultStatusId,
+  getDefaultPriorityId,
+  makeTask,
   t,
   tn
 } from '@dotpm/core'
@@ -111,7 +114,10 @@ export class KanbanView implements SubView {
           this.dragTask = null
           this.dragFrom = null
         },
-        onDrop: (taskId, to) => this.handleDrop(taskId, to)
+        onDrop: (taskId, to) => this.handleDrop(taskId, to),
+        onQuickAdd: (columnId, title) => {
+          void this.quickAdd(columnId, title)
+        }
       })
     }
 
@@ -233,6 +239,40 @@ export class KanbanView implements SubView {
     const menu = new Menu()
     buildTaskContextMenu(menu, task, { plugin: this.plugin, project: owner, onRefresh: this.onRefresh })
     menu.showAtMouseEvent(e)
+  }
+
+  /** Adds a task straight into a column, so a board that groups by status, priority or person fills in one click. */
+  private async quickAdd(columnId: string, title: string): Promise<void> {
+    const project = this.scope.primary
+    if (!project) return
+    const config = this.plugin.store.configFor(project)
+    const task = makeTask({
+      title,
+      status: getDefaultStatusId(config.statuses),
+      priority: getDefaultPriorityId(config.priorities)
+    })
+    Object.assign(task, this.quickAddValues(columnId))
+    await this.plugin.store.insertTask(project, task)
+    await this.onRefresh()
+  }
+
+  private quickAddValues(columnId: string): Partial<Task> {
+    if (!columnId) return {}
+    switch (boardField(this.setup, this.group)) {
+      case 'status':
+        return { status: columnId }
+      case 'priority':
+        return { priority: columnId }
+      case 'type':
+        return { type: columnId as TaskType }
+      case 'assignee':
+        return { assignees: [columnId] }
+      case 'tag':
+        return { tags: [columnId] }
+    }
+    const custom = customFieldOf(boardField(this.setup, this.group), this.filterContext.customFields)
+    if (!custom) return {}
+    return { customFields: { [custom.id]: custom.type === 'select' ? columnId : [columnId] } }
   }
 
   private async handleDrop(taskId: string, to: string): Promise<void> {

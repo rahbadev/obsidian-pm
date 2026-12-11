@@ -11,6 +11,8 @@ import { renderTreeGuides } from './treeGuides'
 export interface ProjectRowProps {
   title: string
   icon: string
+  /** A resolved vault image URL, when the icon is an uploaded image. */
+  iconUrl?: string
   color: string
   depth: number
   /** One entry per indent column: does an ancestor at that column still have rows below it. Null draws no connectors. */
@@ -59,7 +61,11 @@ export class ProjectRow {
     const title = this.el.createEl('td', { cls: 'pm-table-cell-title' })
     renderTreeGuides(title, props.treeGuides, props.isLastChild)
     const inner = title.createDiv('pm-table-title-inner')
-    renderGlyph(inner.createSpan({ cls: 'pm-project-row-icon' }), { icon: props.icon, color: props.color })
+    renderGlyph(inner.createSpan({ cls: 'pm-project-row-icon' }), {
+      icon: props.icon,
+      iconUrl: props.iconUrl,
+      color: props.color
+    })
     inner.createSpan({ text: props.title, cls: 'pm-task-title-text' })
     if (props.archived) new Chip(inner).setLabel(t('common.archived')).setVariant('outline').setSize('sm')
 

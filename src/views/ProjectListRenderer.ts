@@ -9,10 +9,12 @@ import {
   type ProjectListRow,
   formatDateShort,
   dateUrgency,
+  isImagePath,
   t
 } from '@dotpm/core'
 import { safeAsync, CollapseToggle, ProjectRow, projectFieldLabel } from '@dotpm/ui'
 import { linkedRefs } from './linkedRefs'
+import { imageUrl } from '../utils'
 
 const columns = (fields: ProjectListField[]): { label: string; cls?: string }[] => [
   { label: '' },
@@ -104,6 +106,7 @@ function renderRow(ctx: ProjectListContext, tbody: HTMLElement, row: ProjectList
   new ProjectRow(tbody, {
     title: ref.title,
     icon: ref.icon,
+    iconUrl: isImagePath(ref.icon) ? imageUrl(ctx.plugin.app, ref.icon) : undefined,
     color: ref.color,
     depth: row.depth,
     treeGuides: ctx.plugin.settings.showSubtreeConnections ? row.guides : null,

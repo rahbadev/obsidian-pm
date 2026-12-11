@@ -2,6 +2,7 @@ import { SuggestModal, App } from 'obsidian'
 import { type Task, displayName, t } from '@dotpm/core'
 import type { ProjectRef } from '#store'
 import { renderGlyph } from '@dotpm/ui'
+import { projectGlyph } from '../utils'
 
 /** Lists projects from the index, so picking one doesn't load every project in the vault. */
 export class ProjectPickerModal extends SuggestModal<ProjectRef> {
@@ -21,7 +22,7 @@ export class ProjectPickerModal extends SuggestModal<ProjectRef> {
 
   renderSuggestion(project: ProjectRef, el: HTMLElement): void {
     const row = el.createSpan({ cls: 'pm-picker-suggestion' })
-    renderGlyph(row, { icon: project.icon, color: project.color })
+    renderGlyph(row, projectGlyph(this.app, project.icon, project.color))
     row.createSpan({ text: project.title })
   }
 

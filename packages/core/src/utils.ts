@@ -115,6 +115,11 @@ export function sanitizeFileName(title: string): string {
   return title.replace(/[\\/:*?"<>|]/g, '-')
 }
 
+/** Whether an icon holds a vault image path instead of a Lucide name or an emoji. */
+export function isImagePath(value: string): boolean {
+  return /\.(png|jpe?g|webp|gif|svg|avif)$/i.test(value)
+}
+
 export function getStatusConfig(statuses: StatusConfig[], id: string): StatusConfig | undefined {
   return statuses.find((s) => s.id === id)
 }

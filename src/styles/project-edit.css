@@ -242,3 +242,21 @@
   font-size: var(--font-ui-smaller);
   cursor: pointer;
 }
+
+.pm-cover-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pm-cover-thumb {
+  width: 96px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.pm-prop-add {
+  font-size: var(--font-ui-smaller);
+  padding: 2px 8px;
+  height: auto;
+}

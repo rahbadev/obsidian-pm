@@ -1,6 +1,7 @@
 import { ButtonComponent, Menu, Component, ItemView, MarkdownRenderer, WorkspaceLeaf } from 'obsidian'
 import type PMPlugin from '#main'
 import { addTabPageItems, refreshTabTitle } from '#ui/tab'
+import { imageUrl, projectGlyph } from '../utils'
 import {
   type Project,
   type ResolvedProjectConfig,
@@ -155,6 +156,10 @@ export class ProjectOverviewView extends ItemView {
 
     this.renderBreadcrumbs(project)
     this.renderArchivedBanner(project)
+    if (project.cover) {
+      const cover = this.container.createDiv('pm-overview-cover')
+      cover.createEl('img', { attr: { src: imageUrl(this.app, project.cover), alt: '' } })
+    }
     this.renderHeader(project, rollup)
     const grid = this.container.createDiv('pm-overview-grid')
     const main = grid.createDiv('pm-overview-main')
@@ -202,7 +207,7 @@ export class ProjectOverviewView extends ItemView {
     const header = this.container.createDiv('pm-overview-header')
     const tile = header.createDiv({ cls: 'pm-overview-icon' })
     tile.style.setProperty('--pm-overview-tint', project.color)
-    renderGlyph(tile, { icon: project.icon, color: project.color })
+    renderGlyph(tile, projectGlyph(this.app, project.icon, project.color))
 
     const identity = header.createDiv('pm-overview-identity')
     identity.createDiv({ cls: 'pm-overview-title', text: project.title })
@@ -360,7 +365,7 @@ export class ProjectOverviewView extends ItemView {
     for (const child of children) {
       const { total, done } = this.plugin.index.rollupCounts(child)
       const row = section.createDiv('pm-overview-child')
-      renderGlyph(row.createSpan({ cls: 'pm-overview-child-icon' }), { icon: child.icon, color: child.color })
+      renderGlyph(row.createSpan({ cls: 'pm-overview-child-icon' }), projectGlyph(this.app, child.icon, child.color))
       row.createSpan({ cls: 'pm-overview-child-title', text: child.title })
       if (this.plugin.index.isArchived(child.path)) {
         new Chip(row).setLabel(t('common.archived')).setVariant('outline').setSize('sm')
