@@ -53,6 +53,25 @@ describe('KanbanCard outside Obsidian', () => {
     expect(card.el.find('.pm-kanban-card-footer')).toBeNull()
   })
 
+  it('shows the description under the title even when the field is off', () => {
+    const host = document.body.createDiv()
+    const card = new KanbanCard(host, {
+      fields: [],
+      people: [],
+      task: makeTask({ title: 'Described' }),
+      descriptionPreview: 'First line of the note body',
+      descriptionLines: 3,
+      loggedHours: 0,
+      overdue: false,
+      showTagColors: false,
+      onClick: noop,
+      onContextMenu: noop,
+      onDragStart: noop,
+      onDragEnd: noop
+    })
+    expect(card.el.find('.pm-kanban-card-description')?.textContent).toBe('First line of the note body')
+  })
+
   it('shows the priority color even when the priority field is off', () => {
     const host = document.body.createDiv()
     const card = new KanbanCard(host, {

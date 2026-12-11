@@ -84,12 +84,15 @@ export class KanbanCard {
         .setTooltip(t('chip.recurringTooltip'))
     }
 
+    // The description always sits under the title; the lines setting is what turns it off.
+    if (props.descriptionPreview) {
+      const preview = body.createDiv({ cls: 'pm-kanban-card-description', text: props.descriptionPreview })
+      if (props.descriptionLines) preview.setCssProps({ '--pm-card-desc-lines': String(props.descriptionLines) })
+    }
+
     const footer = body.createDiv('pm-kanban-card-footer')
     for (const field of fields) {
-      if (field === 'description' && props.descriptionPreview) {
-        const preview = body.createDiv({ cls: 'pm-kanban-card-description', text: props.descriptionPreview })
-        if (props.descriptionLines) preview.setCssProps({ '--pm-card-desc-lines': String(props.descriptionLines) })
-      } else if (field === 'time') {
+      if (field === 'time') {
         renderTimeChip(body, props.loggedHours, task.timeEstimate ?? 0, 'sm')
       } else if (field === 'tags' && task.tags.length) {
         const tagsEl = body.createDiv('pm-kanban-card-tags')

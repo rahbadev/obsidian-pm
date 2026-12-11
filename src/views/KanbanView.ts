@@ -84,9 +84,7 @@ export class KanbanView implements SubView {
 
   render(): void {
     this.renderBoard()
-    if (this.cardFields.includes('description') && this.descriptionLines > 0) {
-      void this.hydrateDescriptions()
-    }
+    if (this.descriptionLines > 0) void this.hydrateDescriptions()
   }
 
   private renderBoard(): void {
@@ -188,9 +186,7 @@ export class KanbanView implements SubView {
       people: linkedRefs(this.plugin.app, task.assignees, task.filePath ?? ''),
       priorityColor,
       descriptionPreview:
-        this.cardFields.includes('description') && this.descriptionLines > 0
-          ? descriptionPreview(task.description, this.descriptionLines)
-          : undefined,
+        this.descriptionLines > 0 ? descriptionPreview(task.description, this.descriptionLines) : undefined,
       descriptionLines: this.descriptionLines,
       parentTitle,
       customValues: cardCustomValues(task, this.scope.customFields(), this.cardFields),
