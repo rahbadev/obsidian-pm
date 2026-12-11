@@ -1,3 +1,4 @@
+import ar from './locales/ar.json'
 import bn from './locales/bn.json'
 import de from './locales/de.json'
 import en from './locales/en.json'
@@ -19,10 +20,12 @@ export type Messages = Partial<Record<MessageKey | `${PluralKey}.${Intl.LDMLPlur
 type Params = Record<string, string | number>
 
 /** Every bundled locale by its language tag; a partial catalog falls back to English per key. */
-export const catalogs: Record<string, Messages> = { bn, de, en, es, fr, it, ja, ko, pl, 'pt-BR': ptBR, ro, ru, sv, zh }
+export const catalogs: Record<string, Messages> = { ar, bn, de, en, es, fr, it, ja, ko, pl, 'pt-BR': ptBR, ro, ru, sv, zh }
 
 const english: Messages = en
 let currentLocale = 'en'
+/** The locale numbers are written in; English when the plugin does not translate the tag. */
+let numberLocale = 'en'
 let messages: Messages = en
 let pluralRules = new Intl.PluralRules('en')
 
@@ -36,7 +39,11 @@ export function setLocale(tag: string): void {
   }
   currentLocale = tag
   pluralRules = rules
-  messages = catalogs[tag] ?? catalogs[tag.split('-')[0]] ?? en
+  const catalog = catalogs[tag] ?? catalogs[tag.split('-')[0]]
+  messages = catalog ?? en
+  // Without a catalog, an unknown tag would borrow the machine's own numbering system,
+  // which on an Arabic system means Arabic-Indic digits in English text.
+  numberLocale = Intl.NumberFormat.supportedLocalesOf([tag]).length > 0 ? tag : 'en'
 }
 
 export function locale(): string {
@@ -48,7 +55,7 @@ function interpolate(template: string, params?: Params): string {
   return template.replace(/\{(\w+)\}/g, (match, name: string) => {
     const value = params[name]
     if (value === undefined) return match
-    return typeof value === 'number' ? value.toLocaleString(currentLocale) : value
+    return typeof value === 'number' ? value.toLocaleString(numberLocale) : value
   })
 }
 

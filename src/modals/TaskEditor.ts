@@ -21,6 +21,7 @@ import {
   getDefaultStatusId,
   getDefaultPriorityId,
   getPriorityConfig,
+  formatDate,
   t
 } from '@dotpm/core'
 import { TaskFileNameConflictError } from '#store'
@@ -52,6 +53,8 @@ export class TaskEditor {
   private noteSuggest: NoteLinkSuggest | null = null
   private descResizeObserver: ResizeObserver | null = null
   private shownExtras = new Set<string>()
+  /** The property grid starts hidden, so the description stays right under the title. */
+  private detailsOpen: boolean
   private saveKeyHandler: KeymapEventHandler | null = null
   private containerEl: HTMLElement | null = null
   private titleInput: HTMLTextAreaElement | null = null
@@ -86,6 +89,7 @@ export class TaskEditor {
     }
     this.original = JSON.parse(JSON.stringify(this.task)) as Task
     this.originalParentId = this.parentId
+    this.detailsOpen = !plugin.settings.taskDetailsCollapsed
   }
 
   get title(): string {
@@ -384,7 +388,53 @@ export class TaskEditor {
     })
     window.setTimeout(autosizeTitle, 0)
 
+    const summary = body.createDiv('pm-te-summary')
+    const config = this.plugin.store.configFor(this.project)
+    const status = config.statuses.find((entry) => entry.id === this.task.status)
+    if (status) {
+      const chip = summary.createDiv({ cls: 'pm-te-chip', attr: { title: t('taskForm.status') } })
+      const dot = chip.createSpan({ cls: 'pm-te-chip-dot' })
+      dot.setCssProps({ '--pm-chip-color': status.color })
+      chip.createSpan({ text: status.label })
+    }
+    const priority = config.priorities.find((entry) => entry.id === this.task.priority)
+    if (priority) {
+      const chip = summary.createDiv({ cls: 'pm-te-chip', attr: { title: t('taskForm.priority') } })
+      const dot = chip.createSpan({ cls: 'pm-te-chip-dot' })
+      dot.setCssProps({ '--pm-chip-color': priority.color })
+      chip.createSpan({ text: priority.label })
+    }
+    if (this.task.due) {
+      const chip = summary.createDiv({ cls: 'pm-te-chip', attr: { title: t('taskForm.due') } })
+      const icon = chip.createSpan({ cls: 'pm-te-chip-icon' })
+      setIcon(icon, 'calendar-clock')
+      chip.createSpan({ text: formatDate(this.task.due) })
+    }
+    if (this.task.type !== 'task') {
+      const chip = summary.createDiv({ cls: 'pm-te-chip', attr: { title: t('taskForm.type') } })
+      const icon = chip.createSpan({ cls: 'pm-te-chip-icon' })
+      setIcon(icon, this.task.type === 'milestone' ? 'diamond' : 'git-branch')
+      chip.createSpan({
+        text: this.task.type === 'milestone' ? t('taskForm.typeMilestone') : t('taskForm.typeSubtask')
+      })
+    }
+    const detailsBtn = summary.createEl('button', {
+      cls: 'pm-te-summary-toggle',
+      attr: { 'aria-expanded': String(this.detailsOpen), type: 'button' }
+    })
+    const detailsIcon = detailsBtn.createSpan({ cls: 'pm-te-chip-icon' })
+    setIcon(detailsIcon, this.detailsOpen ? 'chevron-up' : 'chevron-down')
+    detailsBtn.createSpan({ text: t('taskEditor.details') })
+
     const props = body.createDiv('pm-te-props')
+    if (!this.detailsOpen) props.addClass('pm-hidden')
+    // Toggled in place: a re-render would rebuild the editor and drop the scroll position.
+    detailsBtn.addEventListener('click', () => {
+      this.detailsOpen = !this.detailsOpen
+      props.toggleClass('pm-hidden', !this.detailsOpen)
+      detailsBtn.setAttribute('aria-expanded', String(this.detailsOpen))
+      setIcon(detailsIcon, this.detailsOpen ? 'chevron-up' : 'chevron-down')
+    })
     renderTaskFormFields(props, {
       task: this.task,
       project: this.project,

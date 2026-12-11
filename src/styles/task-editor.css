@@ -612,6 +612,59 @@ button.pm-icon-trigger {
   --icon-size: 13px;
 }
 
+/* The one-line summary that stands in for the property grid while it is hidden. */
+.pm-te-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: -4px 0 14px;
+}
+.pm-te-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  line-height: 1.7;
+}
+.pm-te-chip-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--pm-chip-color, var(--text-muted));
+}
+.pm-te-chip-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--text-faint);
+  --icon-size: 13px;
+}
+button.pm-te-summary-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+  padding: 2px 8px;
+  border: none;
+  border-radius: var(--radius-s);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  font-family: inherit;
+  cursor: pointer;
+  appearance: none;
+}
+button.pm-te-summary-toggle:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
 .pm-prop-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

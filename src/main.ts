@@ -1,7 +1,9 @@
-import { MarkdownView, Notice, Platform, Plugin, WorkspaceLeaf, type ViewState } from 'obsidian'
+import { getLanguage, MarkdownView, Notice, Platform, Plugin, WorkspaceLeaf, type ViewState } from 'obsidian'
 import {
   DEFAULT_PALETTE_COLOR,
+  DEFAULT_PRIORITIES,
   DEFAULT_SETTINGS,
+  DEFAULT_STATUSES,
   defaultPriorities,
   defaultStatuses,
   makeDefaultFilter,
@@ -21,6 +23,8 @@ import {
   compareVersions,
   releaseNotesSince,
   setDateFormat,
+  setLocale,
+  locale,
   t,
   tn
 } from '@dotpm/core'
@@ -104,6 +108,7 @@ export default class PMPlugin extends Plugin {
   async onload(): Promise<void> {
     installObsidianPlatform()
     await this.loadSettings()
+    this.applyLanguage()
     setDateFormat(this.settings.dateFormat)
     this.index = new VaultIndex(this.app, () => this.settings)
     // The first sweep can run against a half-filled metadata cache, so it runs again once
@@ -413,11 +418,19 @@ export default class PMPlugin extends Plugin {
     return viewState
   }
 
+  /** Applies the chosen interface language and marks the plugin's surfaces for RTL when it is Arabic. */
+  applyLanguage(): void {
+    setLocale(this.settings.language === 'auto' ? getLanguage() : this.settings.language)
+    activeDocument.body.toggleClass('pm-rtl', locale().startsWith('ar'))
+  }
+
   async loadSettings(): Promise<void> {
     const saved = (await this.loadData()) as Partial<PMSettings> | null
     // Cloned: a shallow merge would hand the live settings the very arrays and objects
     // DEFAULT_SETTINGS holds, and the first edit would write into the defaults.
     this.settings = Object.assign(structuredClone(DEFAULT_SETTINGS), saved ?? {})
+    // The palettes are read before the language is applied, so the stock labels localize correctly.
+    this.applyLanguage()
     if (!saved?.statuses?.length) this.settings.statuses = defaultStatuses()
     if (!saved?.priorities?.length) this.settings.priorities = defaultPriorities()
     if (!this.settings.projectFilters) this.settings.projectFilters = {}
@@ -427,6 +440,29 @@ export default class PMPlugin extends Plugin {
     if (!this.settings.excludedFolders) this.settings.excludedFolders = []
 
     let migrated = false
+
+    // A palette still carrying the stock English labels follows the chosen language. Labels the
+    // user renamed are left alone, so a custom workflow is never overwritten.
+    if (this.settings.language !== 'en') {
+      for (const entry of this.settings.statuses) {
+        const stock = DEFAULT_STATUSES.find((defaultEntry) => defaultEntry.id === entry.id)
+        if (!stock || entry.label !== stock.label) continue
+        const localized = defaultStatuses().find((defaultEntry) => defaultEntry.id === entry.id)
+        if (localized && localized.label !== entry.label) {
+          entry.label = localized.label
+          migrated = true
+        }
+      }
+      for (const entry of this.settings.priorities) {
+        const stock = DEFAULT_PRIORITIES.find((defaultEntry) => defaultEntry.id === entry.id)
+        if (!stock || entry.label !== stock.label) continue
+        const localized = defaultPriorities().find((defaultEntry) => defaultEntry.id === entry.id)
+        if (localized && localized.label !== entry.label) {
+          entry.label = localized.label
+          migrated = true
+        }
+      }
+    }
     // Filters were keyed by project path before a view could cover several projects.
     for (const key of Object.keys(this.settings.projectFilters)) {
       if (key.includes(':')) continue

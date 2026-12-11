@@ -36,6 +36,7 @@ export class PMSettingTab extends PluginSettingTab {
     super(app, plugin)
     this.plugin = plugin
     this.icon = 'chart-gantt'
+    this.containerEl.addClass('pm-settings-tab')
     this.rebuildIndex = debounce(() => this.plugin.index.build(), 500)
   }
 
@@ -68,6 +69,20 @@ export class PMSettingTab extends PluginSettingTab {
             }
           },
           {
+            name: t('settings.language.name'),
+            desc: t('settings.language.desc'),
+            aliases: ['language', 'arabic', 'rtl'],
+            control: {
+              type: 'dropdown',
+              key: 'language',
+              options: {
+                auto: t('settings.language.auto'),
+                ar: t('settings.language.ar'),
+                en: t('settings.language.en')
+              }
+            }
+          },
+          {
             name: t('settings.defaultView.name'),
             desc: t('settings.defaultView.desc'),
             aliases: ['default view'],
@@ -76,6 +91,12 @@ export class PMSettingTab extends PluginSettingTab {
               key: 'defaultView',
               options: { table: t('views.table'), gantt: t('views.gantt'), kanban: t('views.kanban') }
             }
+          },
+          {
+            name: t('settings.compactTaskDetails.name'),
+            desc: t('settings.compactTaskDetails.desc'),
+            aliases: ['compact', 'collapse', 'details', 'description'],
+            control: { type: 'toggle', key: 'taskDetailsCollapsed' }
           },
           {
             name: t('settings.taskEditorSurface.name'),
@@ -288,6 +309,10 @@ export class PMSettingTab extends PluginSettingTab {
       await this.plugin.autoArchiver.check()
     }
     if (key.startsWith('localApi')) await this.plugin.syncLocalApi()
+    if (key === 'language') {
+      this.plugin.applyLanguage()
+      this.update()
+    }
     if (key === 'dateFormat') setDateFormat(this.plugin.settings.dateFormat)
     this.plugin.refreshViews()
     this.refreshDomState()

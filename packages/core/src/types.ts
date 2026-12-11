@@ -373,6 +373,10 @@ export interface PMSettings {
   showTagColors: boolean
   /** Moment-style tokens for every date label. Empty follows the interface language. */
   dateFormat: string
+  /** Interface language. `auto` follows Obsidian's own language. */
+  language: 'auto' | 'ar' | 'en'
+  /** Open a task with its property grid hidden behind a summary line. */
+  taskDetailsCollapsed: boolean
   saveTaskOnClose: boolean
   taskEditorSurface: 'modal' | 'tab'
   /** Key shortcut to create or save tasks and projects. */
@@ -467,6 +471,8 @@ export const DEFAULT_SETTINGS: PMSettings = {
   lineBorders: 'none',
   showTagColors: true,
   dateFormat: '',
+  language: 'ar',
+  taskDetailsCollapsed: true,
   notificationsEnabled: true,
   notificationLeadDays: 2,
   autoArchiveDays: 0,
