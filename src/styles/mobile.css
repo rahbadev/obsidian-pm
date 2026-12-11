@@ -1,0 +1,57 @@
+/* Phones: less padding, wider board cards, stacked property labels. */
+@media (max-width: 640px) {
+  .pm-overview {
+    padding: 14px 14px 36px;
+  }
+  .pm-overview-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .pm-overview-title {
+    font-size: 18px;
+  }
+  .pm-overview-cover img {
+    height: 140px;
+  }
+  .pm-edit-props .pm-prop-row {
+    grid-template-columns: 1fr;
+    row-gap: 2px;
+  }
+  .pm-settings-status-row {
+    flex-wrap: wrap;
+  }
+  .pm-cover-thumb {
+    width: 72px;
+    height: 26px;
+  }
+  .pm-kanban-board {
+    padding: 10px;
+    gap: 10px;
+    scroll-snap-type: x proximity;
+  }
+  .pm-kanban-col {
+    width: 86vw;
+    min-width: 86vw;
+    max-width: 340px;
+    scroll-snap-align: start;
+  }
+  .pm-kanban-col-add {
+    width: 28px;
+    height: 28px;
+  }
+  /* 16px stops iOS from zooming the page when the quick-add field gets focus. */
+  .pm-kanban-add-input {
+    font-size: 16px;
+  }
+}
+
+body.is-phone .pm-overview {
+  padding: 14px 14px 36px;
+}
+body.is-phone .pm-kanban-board {
+  padding: 10px;
+}
+body.is-phone .pm-edit-props .pm-prop-row {
+  grid-template-columns: 1fr;
+  row-gap: 2px;
+}
