@@ -19,6 +19,8 @@ export interface KanbanCardProps {
   task: Task
   priorityColor?: string
   descriptionPreview?: string
+  /** Lines the preview clamps to; 0 or absent leaves the default. */
+  descriptionLines?: number
   parentTitle?: string
   /** Keyed by field id, `cf:<id>`. A field without a value here shows nothing. */
   customValues?: Record<string, CardFieldValue>
@@ -44,7 +46,7 @@ export class KanbanCard {
     this.el = card
 
     const { fields } = props
-    if (props.priorityColor && fields.includes('priority')) {
+    if (props.priorityColor) {
       const priorityBar = card.createDiv('pm-kanban-card-priority-bar')
       priorityBar.setCssStyles({ background: props.priorityColor })
     }
@@ -85,7 +87,8 @@ export class KanbanCard {
     const footer = body.createDiv('pm-kanban-card-footer')
     for (const field of fields) {
       if (field === 'description' && props.descriptionPreview) {
-        body.createDiv({ cls: 'pm-kanban-card-description', text: props.descriptionPreview })
+        const preview = body.createDiv({ cls: 'pm-kanban-card-description', text: props.descriptionPreview })
+        if (props.descriptionLines) preview.setCssProps({ '--pm-card-desc-lines': String(props.descriptionLines) })
       } else if (field === 'time') {
         renderTimeChip(body, props.loggedHours, task.timeEstimate ?? 0, 'sm')
       } else if (field === 'tags' && task.tags.length) {

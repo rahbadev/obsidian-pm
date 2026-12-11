@@ -377,6 +377,10 @@ export interface PMSettings {
   language: 'auto' | 'ar' | 'en'
   /** Open a task with its property grid hidden behind a summary line. */
   taskDetailsCollapsed: boolean
+  /** Tint a board card with its priority color. */
+  cardPriorityColors: boolean
+  /** Lines of description a board card shows; 0 hides the preview. */
+  cardDescriptionLines: number
   saveTaskOnClose: boolean
   taskEditorSurface: 'modal' | 'tab'
   /** Key shortcut to create or save tasks and projects. */
@@ -473,6 +477,8 @@ export const DEFAULT_SETTINGS: PMSettings = {
   dateFormat: '',
   language: 'ar',
   taskDetailsCollapsed: true,
+  cardPriorityColors: true,
+  cardDescriptionLines: 3,
   notificationsEnabled: true,
   notificationLeadDays: 2,
   autoArchiveDays: 0,

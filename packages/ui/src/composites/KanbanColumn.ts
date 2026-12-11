@@ -18,6 +18,7 @@ export interface KanbanCardData {
   task: Task
   priorityColor?: string
   descriptionPreview?: string
+  descriptionLines?: number
   parentTitle?: string
   customValues?: Record<string, CardFieldValue>
   renderSource?: (parent: HTMLElement) => void
@@ -80,6 +81,7 @@ export class KanbanColumn {
         people: card.people,
         priorityColor: card.priorityColor,
         descriptionPreview: card.descriptionPreview,
+        descriptionLines: card.descriptionLines,
         parentTitle: card.parentTitle,
         customValues: card.customValues,
         renderSource: card.renderSource,

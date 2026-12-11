@@ -69,20 +69,6 @@ export class PMSettingTab extends PluginSettingTab {
             }
           },
           {
-            name: t('settings.language.name'),
-            desc: t('settings.language.desc'),
-            aliases: ['language', 'arabic', 'rtl'],
-            control: {
-              type: 'dropdown',
-              key: 'language',
-              options: {
-                auto: t('settings.language.auto'),
-                ar: t('settings.language.ar'),
-                en: t('settings.language.en')
-              }
-            }
-          },
-          {
             name: t('settings.defaultView.name'),
             desc: t('settings.defaultView.desc'),
             aliases: ['default view'],
@@ -91,12 +77,6 @@ export class PMSettingTab extends PluginSettingTab {
               key: 'defaultView',
               options: { table: t('views.table'), gantt: t('views.gantt'), kanban: t('views.kanban') }
             }
-          },
-          {
-            name: t('settings.compactTaskDetails.name'),
-            desc: t('settings.compactTaskDetails.desc'),
-            aliases: ['compact', 'collapse', 'details', 'description'],
-            control: { type: 'toggle', key: 'taskDetailsCollapsed' }
           },
           {
             name: t('settings.taskEditorSurface.name'),
@@ -135,6 +115,26 @@ export class PMSettingTab extends PluginSettingTab {
         heading: t('settings.style.heading'),
         items: [
           {
+            name: t('settings.language.name'),
+            desc: t('settings.language.desc'),
+            aliases: ['language', 'arabic', 'rtl'],
+            control: {
+              type: 'dropdown',
+              key: 'language',
+              options: {
+                auto: t('settings.language.auto'),
+                ar: t('settings.language.ar'),
+                en: t('settings.language.en')
+              }
+            }
+          },
+          {
+            name: t('settings.compactTaskDetails.name'),
+            desc: t('settings.compactTaskDetails.desc'),
+            aliases: ['compact', 'collapse', 'details', 'description'],
+            control: { type: 'toggle', key: 'taskDetailsCollapsed' }
+          },
+          {
             name: t('settings.showTagColors.name'),
             desc: t('settings.showTagColors.desc'),
             aliases: ['appearance'],
@@ -155,6 +155,24 @@ export class PMSettingTab extends PluginSettingTab {
               key: 'priorityIcons',
               options: priorityIconSetLabels()
             }
+          }
+        ]
+      },
+      {
+        type: 'group',
+        heading: t('settings.board.heading'),
+        items: [
+          {
+            name: t('settings.cardPriorityColors.name'),
+            desc: t('settings.cardPriorityColors.desc'),
+            aliases: ['board', 'priority', 'color'],
+            control: { type: 'toggle', key: 'cardPriorityColors' }
+          },
+          {
+            name: t('settings.cardDescriptionLines.name'),
+            desc: t('settings.cardDescriptionLines.desc'),
+            aliases: ['board', 'description', 'preview'],
+            control: { type: 'slider', key: 'cardDescriptionLines', min: 0, max: 3, step: 1 }
           }
         ]
       },

@@ -108,9 +108,9 @@
 }
 
 .pm-kanban-card-priority-bar {
-  height: 3px;
+  height: 4px;
   flex-shrink: 0;
-  opacity: 0.5;
+  opacity: 0.85;
 }
 .pm-kanban-card-body {
   flex: 1;
@@ -136,8 +136,8 @@
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+  -webkit-line-clamp: var(--pm-card-desc-lines, 3);
+  line-clamp: var(--pm-card-desc-lines, 3);
 }
 .pm-kanban-card-tags {
   display: flex;

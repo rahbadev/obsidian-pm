@@ -40,7 +40,6 @@ describe('KanbanCard outside Obsidian', () => {
       fields: [],
       people: [],
       task: makeTask({ title: 'Bare', due: '2030-01-01', tags: ['docs'], progress: 50 }),
-      priorityColor: 'red',
       loggedHours: 0,
       overdue: false,
       showTagColors: false,
@@ -52,6 +51,24 @@ describe('KanbanCard outside Obsidian', () => {
     expect(card.el.find('.pm-kanban-card-priority-bar')).toBeNull()
     expect(card.el.find('.pm-kanban-card-tags')).toBeNull()
     expect(card.el.find('.pm-kanban-card-footer')).toBeNull()
+  })
+
+  it('shows the priority color even when the priority field is off', () => {
+    const host = document.body.createDiv()
+    const card = new KanbanCard(host, {
+      fields: [],
+      people: [],
+      task: makeTask({ title: 'Colored', priority: 'high' }),
+      priorityColor: 'red',
+      loggedHours: 0,
+      overdue: false,
+      showTagColors: false,
+      onClick: noop,
+      onContextMenu: noop,
+      onDragStart: noop,
+      onDragEnd: noop
+    })
+    expect(card.el.find('.pm-kanban-card-priority-bar')).not.toBeNull()
   })
 })
 

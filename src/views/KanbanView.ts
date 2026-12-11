@@ -61,6 +61,10 @@ export class KanbanView implements SubView {
   private filterContext!: FilterContext
   /** The card fields, resolved once per board render. */
   private cardFields: string[] = []
+  /** One hydration pass at a time; a second render would start a duplicate. */
+  private hydrating = false
+  /** Notes being read right now, so two renders never read the same task twice. */
+  private reading = new Set<string>()
 
   constructor(
     private container: HTMLElement,
@@ -77,7 +81,7 @@ export class KanbanView implements SubView {
 
   render(): void {
     this.renderBoard()
-    if (this.cardFields.includes('description')) {
+    if (this.cardFields.includes('description') && this.descriptionLines > 0) {
       void this.hydrateDescriptions()
     }
   }
@@ -123,14 +127,35 @@ export class KanbanView implements SubView {
     }
   }
 
-  /** Descriptions load lazily from the note body, so previews fill in on a second render. */
+  /**
+   * Descriptions load lazily from the note body. Every task in scope is read, not only the
+   * ones passing the current filter, so a filter change never leaves a card blank.
+   */
   private async hydrateDescriptions(): Promise<void> {
-    const pending = boardCandidates(this.scope.tasks(), this.cardFields).filter(
-      (t) => t.filePath && !t.description && matchesQuery(t, this.query, this.filterContext)
-    )
-    if (!pending.length) return
-    await Promise.all(pending.map((t) => this.plugin.store.loadTaskBody(t)))
-    if (pending.some((t) => t.description)) this.renderBoard()
+    if (this.hydrating) return
+    this.hydrating = true
+    try {
+      const pending = boardCandidates(this.scope.tasks(), this.cardFields).filter(
+        (t) => t.filePath && !t.description && !this.reading.has(t.id)
+      )
+      if (!pending.length) return
+      let changed = false
+      await Promise.all(
+        pending.map(async (t) => {
+          this.reading.add(t.id)
+          try {
+            const before = t.description
+            await this.plugin.store.loadTaskBody(t)
+            if (t.description !== before) changed = true
+          } finally {
+            this.reading.delete(t.id)
+          }
+        })
+      )
+      if (changed) this.renderBoard()
+    } finally {
+      this.hydrating = false
+    }
   }
 
   private visibleTasks(): Task[] {
@@ -142,7 +167,7 @@ export class KanbanView implements SubView {
   private buildCardData(task: Task): KanbanCardData {
     const priorityConfig = getPriorityConfig(this.config.priorities, task.priority)
     const priorityColor =
-      priorityConfig && task.priority !== 'medium' && task.priority !== 'low' ? priorityConfig.color : undefined
+      this.plugin.settings.cardPriorityColors && priorityConfig ? priorityConfig.color : undefined
 
     let parentTitle: string | undefined
     if (this.cardFields.includes('subtasks') && task.type === 'subtask') {
@@ -156,7 +181,11 @@ export class KanbanView implements SubView {
       task,
       people: linkedRefs(this.plugin.app, task.assignees, task.filePath ?? ''),
       priorityColor,
-      descriptionPreview: this.cardFields.includes('description') ? descriptionPreview(task.description) : undefined,
+      descriptionPreview:
+        this.cardFields.includes('description') && this.descriptionLines > 0
+          ? descriptionPreview(task.description, this.descriptionLines)
+          : undefined,
+      descriptionLines: this.descriptionLines,
       parentTitle,
       customValues: cardCustomValues(task, this.scope.customFields(), this.cardFields),
       renderSource: owner
@@ -171,6 +200,12 @@ export class KanbanView implements SubView {
       overdue: dueUrgency(task, this.config.statuses) === 'overdue',
       showTagColors: this.plugin.settings.showTagColors
     }
+  }
+
+  /** The saved line count, kept inside the range the setting offers. */
+  private get descriptionLines(): number {
+    const value = Number(this.plugin.settings.cardDescriptionLines)
+    return Number.isFinite(value) ? Math.min(3, Math.max(0, value)) : 3
   }
 
   private findParentTask(taskId: string): Task | null {

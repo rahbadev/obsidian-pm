@@ -6,17 +6,21 @@ export function boardCandidates(tasks: Task[], fields: string[]): Task[] {
   return fields.includes('subtasks') ? flattenTasks(tasks).map((flat) => flat.task) : tasks
 }
 
-/** A description as one line of plain text, cut to what a card has room for. */
-export function descriptionPreview(markdown: string): string | undefined {
+/** A description as plain text, cut to what a card shows in `maxLines` lines. */
+export function descriptionPreview(markdown: string, maxLines = 3): string | undefined {
   const text = markdown
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/`([^`]*)`/g, '$1')
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/^[ \t]*[#>\-*+]+[ \t]+/gm, '')
-    .replace(/[*~]/g, '')
+    .replace(/\[[ xX]\]\s*/g, '')
+    .replace(/^[ \t]*[#>!\-*+]+[ \t]+/gm, '')
+    .replace(/[*~_]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
-  return text ? text.slice(0, 240) : undefined
+  if (!text) return undefined
+  // 120 characters is about one card line; the CSS clamp trims the rest.
+  const limit = Math.max(1, maxLines) * 120
+  return text.length > limit ? text.slice(0, limit).trimEnd() + '…' : text
 }
 
 /** The custom fields among `fields`, as the card shows them. */
