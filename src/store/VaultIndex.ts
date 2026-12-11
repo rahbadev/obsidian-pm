@@ -71,6 +71,12 @@ interface ProjectTree {
 }
 
 /** A project note dropped inside a project's task storage is task storage, not a project. */
+/** A copy a sync tool leaves beside the note: `Note.conflict-device-time.md` or `Note (conflict).md`. */
+function isConflictCopy(path: string): boolean {
+  const name = path.slice(path.lastIndexOf('/') + 1)
+  return name.includes('.conflict-') || name.includes(' (conflict)')
+}
+
 function insideTaskFolder(path: string): boolean {
   const parts = path.split('/')
   parts.pop()
@@ -692,6 +698,7 @@ export class VaultIndex {
   }
 
   private isExcluded(path: string): boolean {
+    if (isConflictCopy(path)) return true
     return this.getSettings().excludedFolders.some((folder) => {
       const normalized = normalizePath(folder)
       return normalized !== '' && (path === normalized || path.startsWith(normalized + '/'))

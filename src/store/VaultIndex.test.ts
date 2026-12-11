@@ -165,6 +165,15 @@ describe('VaultIndex', () => {
     expect(expectDefined(index.projectRef('Projects/Roadmap.md')).color).toBe(DEFAULT_PROJECT_COLOR)
   })
 
+  it('hides a project note copied by a sync conflict', async () => {
+    await vault.create('Projects/Roadmap.md', projectNote('p1', 'Roadmap'))
+    await vault.create('Projects/Roadmap (conflict).md', projectNote('p1', 'Roadmap'))
+    await vault.create('Projects/Roadmap.conflict-android-2026-12-11.md', projectNote('p1', 'Roadmap'))
+    index.build()
+
+    expect(index.projectRefs()).toHaveLength(1)
+  })
+
   it('counts a task once when a sync conflict leaves two notes with its id', async () => {
     await vault.create('Projects/Roadmap.md', projectNote('p1', 'Roadmap'))
     await vault.create('Projects/Roadmap_tasks/a.md', taskNote('t1', 'A', 'p1', 'todo', '2020-01-01'))
